@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>P002 马汉海权论：大国兴衰推演 | Python历史战略实验室 PHSL</title>
+  <meta name="description" content="PHSL Project 002：基于 ABM 重构 1914 年前后的英德海权博弈与马汉海权论，支持历史/MBA 双视角切换与零冷启动实时推演。" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23245668'/><text x='16' y='22' font-size='16' text-anchor='middle' fill='%23F5EFE4' font-family='serif' font-weight='bold'>海</text></svg>" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-perspective="history">
+  <main class="page-shell">
+    <header class="masthead">
+      <div>
+        <div class="masthead-kicker" id="ui-badge">PHSL · PROJECT 002 · 历史战略数字风洞</div>
+        <h1 id="ui-title">马汉海权论：大国兴衰与战略透支</h1>
+        <p class="masthead-subtitle" id="ui-subtitle">1914 英德海权博弈 · 制海权封锁、陆防负担与《提尔皮茨计划》反事实推演</p>
+      </div>
+      <div class="masthead-actions">
+        <a href="../" class="btn btn-sm" id="btn-back-hub" style="display:none;text-decoration:none;">← 全部模拟器</a>
+        <div class="perspective-toggle" role="group" aria-label="视角切换">
+          <button type="button" class="perspective-btn active" id="btn-mode-history">历史视角 · 英德海权</button>
+          <button type="button" class="perspective-btn" id="btn-mode-mba">MBA 视角 · 平台 vs 制造</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="insight-strip" aria-label="核心反直觉洞见">
+      <div class="insight-header">
+        <span class="insight-title" id="ui-hook-title">先看这一句（反直觉核心）</span>
+        <span class="turn-badge" id="ui-turn-badge">Year 0 / 60 · Contested</span>
+      </div>
+      <p class="insight-body" id="ui-hook-body"></p>
+      <div class="causal-chain" id="ui-causal-chain"></div>
+    </section>
+
+    <section class="kpi-grid" id="ui-kpi-grid" aria-label="核心国力与制海权指标"></section>
+
+    <section class="workbench">
+      <aside>
+        <div class="panel">
+          <div class="panel-heading">
+            <h2>推演控制与陆防负担</h2>
+            <button type="button" class="btn btn-sm" id="btn-speed">速度 1×</button>
+          </div>
+          <div class="transport-row">
+            <button type="button" class="btn btn-primary" id="btn-play">▶ 开始推演</button>
+            <button type="button" class="btn" id="btn-step">单步</button>
+            <button type="button" class="btn" id="btn-reset">重置</button>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="ui-progress-fill"></div></div>
+
+          <div class="preset-section-label">一键对比经典反事实剧本</div>
+          <div class="preset-grid" id="ui-preset-grid"></div>
+
+          <div class="slider-group">
+            <div class="slider-top">
+              <label class="slider-label" for="slider-ger" id="lbl-ger">德国陆军防御负担</label>
+              <span class="slider-val" id="val-ger">0.50</span>
+            </div>
+            <input type="range" id="slider-ger" min="0" max="0.8" step="0.05" value="0.5" />
+            <div class="slider-hint" id="hint-ger"></div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-top">
+              <label class="slider-label" for="slider-uk" id="lbl-uk">英国陆军防御负担</label>
+              <span class="slider-val" id="val-uk">0.05</span>
+            </div>
+            <input type="range" id="slider-uk" min="0" max="0.5" step="0.05" value="0.05" />
+            <div class="slider-hint" id="hint-uk"></div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-top">
+              <label class="slider-label" for="slider-years" id="lbl-years">模拟时长（年）</label>
+              <span class="slider-val" id="val-years">60</span>
+            </div>
+            <input type="range" id="slider-years" min="20" max="100" step="5" value="60" />
+            <div class="slider-hint" id="hint-years"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-heading"><h2>三方初始战略配置（白盒）</h2></div>
+          <div id="ui-faction-table" class="slider-hint" style="line-height:1.7;"></div>
+        </div>
+      </aside>
+
+      <section>
+        <div class="panel">
+          <div class="tab-bar" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="sim">地缘态势与国力演化</button>
+            <button type="button" class="tab-btn" data-tab="whitebox">白盒公式与 Python 源码</button>
+          </div>
+
+          <div class="tab-pane active" id="tab-sim">
+            <div class="map-header">
+              <span class="map-title" id="ui-map-title">地缘海权与封锁态势图（气泡面积 = 综合国力）</span>
+              <div class="legend-row" id="ui-map-legend"></div>
+            </div>
+            <div class="canvas-box">
+              <canvas id="canvas-map" width="840" height="300"></canvas>
+            </div>
+
+            <div class="charts-grid">
+              <div class="chart-card">
+                <div class="chart-card-title" id="ui-chart-power-title">综合国力演变 (Total Power)</div>
+                <canvas id="canvas-power" width="420" height="210"></canvas>
+              </div>
+              <div class="chart-card">
+                <div class="chart-card-title" id="ui-chart-navy-title">海军吨位对比 (Naval Strength)</div>
+                <canvas id="canvas-navy" width="420" height="210"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-pane" id="tab-whitebox">
+            <div class="formula-card">
+              <h4>1. 赢家通吃制海权与封锁判定（<code>determine_sea_control</code>）</h4>
+              <div class="formula-eq">Strongest.Navy / max(1, RunnerUp.Navy) &gt; 1.20 ⇒ Sea Control (trade_eff=2.0) &amp; Rivals Blockaded (trade_eff=0.05)</div>
+              <p class="slider-hint">低于 1.20 倍阈值时海域处于胶着消耗战（Contested），前两名海军每回合各损耗 5%。</p>
+            </div>
+            <div class="formula-card">
+              <h4>2. 陆防负担与资本复利方程（<code>invest</code>）</h4>
+              <div class="formula-eq">NetBudget = (0.40 × Wealth) × (1 - LandSecurityBurden) ; Industry += floor(s_ind/40), Merchant += floor(s_mer/8), Navy += floor(s_nav/15)</div>
+              <p class="slider-hint">第 15 年若德国陆防负担 &lt; 0.10，将自动触发《提尔皮茨计划》：预算配置切换为 80% 海军、20% 工业、0% 商船。</p>
+            </div>
+            <div class="formula-card">
+              <h4>3. 综合国力估值（<code>total_power</code>）</h4>
+              <div class="formula-eq">TotalPower = Wealth + 5 × Industry + 15 × Navy + (0.2 if Blockaded else 2.0) × MerchantFleet</div>
+              <p class="slider-hint">完全与开源 Python 文件 <code>st_seapower.py</code> 一一对应，零后端、纯前端运行。</p>
+            </div>
+          </div>
+        </div>
+
+        <section class="outcome-banner" id="ui-outcome-banner" aria-live="polite"></section>
+      </section>
+    </section>
+
+    <footer class="site-footer">
+      <div>Python 历史战略实验室（PHSL）· Project 002 · 零冷启动静态版（与 <code>st_seapower.py</code> 算法 1:1 对齐）</div>
+      <div>
+        <a href="https://www.pystrategylab.com/freehistorysimulator" target="_blank" rel="noopener">PHSL 官网</a>
+        &nbsp;·&nbsp;
+        <a href="https://github.com/pystrategylab/seapower" target="_blank" rel="noopener">GitHub Python 源码</a>
+      </div>
+    </footer>
+  </main>
+  <script src="./app.js"></script>
+</body>
+</html>

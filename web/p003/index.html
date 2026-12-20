@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>P003 陆权论与基础设施护城河 | Python历史战略实验室 PHSL</title>
+  <meta name="description" content="PHSL Project 003：用 30×30 空间网格 ABM 模拟麦金德陆权论、西伯利亚铁路内线优势与重资产 J 型曲线。" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%238B4513'/><text x='16' y='22' font-size='16' text-anchor='middle' fill='%23F5EFE4' font-family='serif' font-weight='bold'>陆</text></svg>" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-perspective="history">
+  <main class="page-shell">
+    <header class="masthead">
+      <div>
+        <div class="masthead-kicker" id="ui-badge">PHSL · PROJECT 003 · 历史战略数字风洞</div>
+        <h1 id="ui-title">麦金德陆权论与基础设施护城河</h1>
+        <p class="masthead-subtitle" id="ui-subtitle">1904 西伯利亚铁路心脏地带 · 30×30 空间网格 ABM × 重资产 J 型曲线</p>
+      </div>
+      <div class="masthead-actions">
+        <a href="../" class="btn btn-sm" id="btn-back-hub" style="display:none;text-decoration:none;">← 全部模拟器</a>
+        <div class="perspective-toggle" role="group" aria-label="视角切换">
+          <button type="button" class="perspective-btn active" id="btn-mode-history">历史视角 · 陆权 vs 海权</button>
+          <button type="button" class="perspective-btn" id="btn-mode-mba">MBA 视角 · 重资产中台</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="insight-strip">
+      <div class="insight-header">
+        <span class="insight-title" id="ui-hook-title">先看这一句（反直觉核心）</span>
+        <span class="turn-badge" id="ui-turn-badge">Step 0 / 80</span>
+      </div>
+      <p class="insight-body" id="ui-hook-body"></p>
+      <div class="causal-chain" id="ui-causal-chain"></div>
+    </section>
+
+    <section class="kpi-grid" id="ui-kpi-grid"></section>
+
+    <section class="workbench">
+      <aside>
+        <div class="panel">
+          <div class="panel-heading">
+            <h2>推演控制与基建参数</h2>
+            <button type="button" class="btn btn-sm" id="btn-speed">速度 1×</button>
+          </div>
+          <div class="transport-row">
+            <button type="button" class="btn btn-primary" id="btn-play">▶ 开始推演</button>
+            <button type="button" class="btn" id="btn-step">单步</button>
+            <button type="button" class="btn" id="btn-reset">重置</button>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="ui-progress-fill"></div></div>
+
+          <div class="preset-section-label">一键对比经典战略场景</div>
+          <div class="preset-grid" id="ui-preset-grid"></div>
+
+          <div class="slider-group">
+            <div class="slider-top">
+              <label class="slider-label" for="slider-rail" id="lbl-rail">铁路技术效率 (Rail Tech)</label>
+              <span class="slider-val" id="val-rail">2.0</span>
+            </div>
+            <input type="range" id="slider-rail" min="0" max="5" step="0.1" value="2.0" />
+            <div class="slider-hint" id="hint-rail"></div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-top">
+              <label class="slider-label" for="slider-capex" id="lbl-capex">基础设施初始投入 (CAPEX)</label>
+              <span class="slider-val" id="val-capex">150</span>
+            </div>
+            <input type="range" id="slider-capex" min="20" max="300" step="10" value="150" />
+            <div class="slider-hint" id="hint-capex"></div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-top">
+              <label class="slider-label" for="slider-steps" id="lbl-steps">模拟步数 (Time)</label>
+              <span class="slider-val" id="val-steps">80</span>
+            </div>
+            <input type="range" id="slider-steps" min="20" max="150" step="10" value="80" />
+            <div class="slider-hint" id="hint-steps"></div>
+          </div>
+        </div>
+      </aside>
+
+      <section>
+        <div class="panel">
+          <div class="tab-bar" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="sim">30×30 铁路网与领土演化</button>
+            <button type="button" class="tab-btn" data-tab="whitebox">白盒公式与 Python 源码</button>
+          </div>
+
+          <div class="tab-pane active" id="tab-sim">
+            <div class="map-header">
+              <span class="map-title" id="ui-map-title">心脏地带 vs 边缘地带 · 铁路网动态演化（30×30）</span>
+              <div class="legend-row" id="ui-map-legend"></div>
+            </div>
+            <div class="charts-grid" style="margin-top:0;">
+              <div class="chart-card">
+                <div class="chart-card-title" id="ui-grid-title">物流网络与领土态势图</div>
+                <canvas id="canvas-grid" width="420" height="420"></canvas>
+              </div>
+              <div class="chart-card">
+                <div class="chart-card-title" id="ui-chart-title">J 型曲线：陆权 / 海权覆盖率与铁路节点数</div>
+                <canvas id="canvas-curve" width="420" height="420"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-pane" id="tab-whitebox">
+            <div class="formula-card">
+              <h4>1. 重资产修路与边际成本坍塌（<code>land_power_logic</code>）</h4>
+              <div class="formula-eq">No Rail ⇒ Spend 5 CAPEX &amp; Build Rail ; With Rail ⇒ MoveCost = 1 / rail_efficiency</div>
+              <p class="slider-hint">当 <code>rail_efficiency &gt; 2.0</code> 时，陆地铁路移动成本跌破海权边缘成本（1.0），触发“内线作战”几何碾压。</p>
+            </div>
+            <div class="formula-card">
+              <h4>2. 轻资产深水区阻力（<code>sea_power_logic</code>）</h4>
+              <div class="formula-eq">MoveCost = 1 (Rimland) vs. 10 (Heartland Inland) ; if Resources &lt; 10 &amp; Inland ⇒ Retreat to Coast</div>
+              <p class="slider-hint">映射早期轻资产流量平台无法低成本渗透深水区供应链。</p>
+            </div>
+            <div class="formula-card">
+              <h4>3. 复利裂变规则（<code>spawn_new_units</code>）</h4>
+              <div class="formula-eq">Every 10 Steps: if Agent.Resources &gt; 120 ⇒ Spend 50 to Spawn New Unit (Claiming Cell = +2)</div>
+              <p class="slider-hint">与 <code>p003_landpower.py</code> 逻辑 1:1 严格对齐。</p>
+            </div>
+          </div>
+        </div>
+
+        <section class="outcome-banner" id="ui-outcome-banner" aria-live="polite"></section>
+      </section>
+    </section>
+
+    <footer class="site-footer">
+      <div>Python 历史战略实验室（PHSL）· Project 003 · 零冷启动静态版（与 <code>p003_landpower.py</code> 算法 1:1 对齐）</div>
+      <div>
+        <a href="https://www.pystrategylab.com/freehistorysimulator" target="_blank" rel="noopener">PHSL 官网</a>
+        &nbsp;·&nbsp;
+        <a href="https://github.com/pystrategylab/landpower" target="_blank" rel="noopener">GitHub Python 源码</a>
+      </div>
+    </footer>
+  </main>
+  <script src="./app.js"></script>
+</body>
+</html>

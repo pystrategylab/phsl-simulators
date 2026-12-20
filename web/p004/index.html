@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>P004 马奇诺防线与护城河陷阱 | Python历史战略实验室 PHSL</title>
+  <meta name="description" content="PHSL Project 004：用 20×20 网格 ABM 重演 1940 马奇诺防线绕后突破，量化静态护城河陷阱、OODA 反应速度与灰度反脆弱生存。" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231c1915'/><text x='16' y='22' font-size='16' text-anchor='middle' fill='%23F5EFE4' font-family='serif' font-weight='bold'>垒</text></svg>" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-perspective="history">
+  <main class="page-shell">
+    <header class="masthead">
+      <div>
+        <div class="masthead-kicker" id="ui-badge">PHSL · PROJECT 004 · 历史战略数字风洞</div>
+        <h1 id="ui-title">马奇诺防线与护城河陷阱</h1>
+        <p class="masthead-subtitle" id="ui-subtitle">1940 阿登森林绕后突破 · 20×20 战术 ABM × 动态能力与灰度生存法则</p>
+      </div>
+      <div class="masthead-actions">
+        <a href="../" class="btn btn-sm" id="btn-back-hub" style="display:none;text-decoration:none;">← 全部模拟器</a>
+        <div class="perspective-toggle" role="group" aria-label="视角切换">
+          <button type="button" class="perspective-btn active" id="btn-mode-history">历史视角 · 马奇诺防线</button>
+          <button type="button" class="perspective-btn" id="btn-mode-mba">MBA 视角 · 护城河陷阱</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="insight-strip">
+      <div class="insight-header">
+        <span class="insight-title" id="ui-hook-title">先看这一句（反直觉核心）</span>
+        <span class="turn-badge" id="ui-turn-badge">Step 0 / 35</span>
+      </div>
+      <p class="insight-body" id="ui-hook-body"></p>
+      <div class="causal-chain" id="ui-causal-chain"></div>
+    </section>
+
+    <section class="kpi-grid" id="ui-kpi-grid"></section>
+
+    <section class="workbench">
+      <aside>
+        <div class="panel">
+          <div class="panel-heading">
+            <h2>推演控制与防御预算</h2>
+            <button type="button" class="btn btn-sm" id="btn-speed">速度 1×</button>
+          </div>
+          <div class="transport-row">
+            <button type="button" class="btn btn-primary" id="btn-play">▶ 开始推演</button>
+            <button type="button" class="btn" id="btn-step">单步</button>
+            <button type="button" class="btn" id="btn-reset">重置</button>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="ui-progress-fill"></div></div>
+
+          <div class="preset-section-label">一键对比经典战局</div>
+          <div class="preset-grid" id="ui-preset-grid"></div>
+
+          <div class="slider-group">
+            <div class="slider-top">
+              <span class="slider-label" id="lbl-mode">红方进攻模式</span>
+            </div>
+            <div class="perspective-toggle" style="width:100%;">
+              <button type="button" class="perspective-btn" id="btn-strat-frontal" style="flex:1;">正面强攻 (Frontal)</button>
+              <button type="button" class="perspective-btn active" id="btn-strat-blitz" style="flex:1;">闪电绕后 (Blitzkrieg)</button>
+            </div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-top">
+              <label class="slider-label" for="slider-moat" id="lbl-moat">护城河投入（静态修墙占比）</label>
+              <span class="slider-val" id="val-moat">90%</span>
+            </div>
+            <input type="range" id="slider-moat" min="0" max="1" step="0.05" value="0.9" />
+            <div class="slider-hint" id="hint-moat"></div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-top">
+              <label class="slider-label" for="slider-units" id="lbl-units">蓝方总预算（兵力总数）</label>
+              <span class="slider-val" id="val-units">40</span>
+            </div>
+            <input type="range" id="slider-units" min="10" max="100" step="2" value="40" />
+            <div class="slider-hint" id="hint-units"></div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-top">
+              <label class="slider-label" for="slider-forest" id="lbl-forest">阿登森林密度（绕后阻力）</label>
+              <span class="slider-val" id="val-forest">0.30</span>
+            </div>
+            <input type="range" id="slider-forest" min="0" max="0.9" step="0.05" value="0.3" />
+            <div class="slider-hint" id="hint-forest"></div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-top">
+              <label class="slider-label" for="slider-react" id="lbl-react">预备队反应速度（OODA）</label>
+              <span class="slider-val" id="val-react">0.50</span>
+            </div>
+            <input type="range" id="slider-react" min="0.1" max="1" step="0.05" value="0.5" />
+            <div class="slider-hint" id="hint-react"></div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-top">
+              <label class="slider-label" for="slider-thresh" id="lbl-thresh">灰度崩溃阈值（允许突破数）</label>
+              <span class="slider-val" id="val-thresh">3</span>
+            </div>
+            <input type="range" id="slider-thresh" min="1" max="10" step="1" value="3" />
+            <div class="slider-hint" id="hint-thresh"></div>
+          </div>
+        </div>
+      </aside>
+
+      <section>
+        <div class="panel">
+          <div class="tab-bar" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="sim">20×20 战场沙盘与渗透分析</button>
+            <button type="button" class="tab-btn" data-tab="whitebox">白盒公式与 Python 源码</button>
+          </div>
+
+          <div class="tab-pane active" id="tab-sim">
+            <div class="map-header">
+              <span class="map-title" id="ui-map-title">马奇诺防线与阿登缺口（20×20 实时博弈）</span>
+              <div class="legend-row" id="ui-map-legend"></div>
+            </div>
+            <div class="charts-grid" style="margin-top:0;">
+              <div class="chart-card">
+                <div class="chart-card-title" id="ui-grid-title">实时战术沙盘</div>
+                <canvas id="canvas-grid" width="420" height="420"></canvas>
+              </div>
+              <div class="chart-card">
+                <div class="chart-card-title" id="ui-chart-title">红方渗透与后方突破曲线</div>
+                <canvas id="canvas-curve" width="420" height="420"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-pane" id="tab-whitebox">
+            <div class="formula-card">
+              <h4>1. 静态修墙 vs 机动预备队预算互斥（<code>MaginotModel</code>）</h4>
+              <div class="formula-eq">FortBudget = floor(TotalUnits × MoatInvestment) ; MobileReserves = TotalUnits - FortBudget</div>
+              <p class="slider-hint">静态护城河（混凝土堡垒/传统专利渠道）占比越高，可投入阿登缺口机动拦截的预备队就越稀缺。</p>
+            </div>
+            <div class="formula-card">
+              <h4>2. 闪电绕后与森林阻力（<code>red_tactics</code>）</h4>
+              <div class="formula-eq">In Forest: P(stall) = forest_density ; Blitzkrieg Cost = |x - W| + 0.8 × |y - 2| (bypassing FortAgent)</div>
+              <p class="slider-hint">红方在闪电战模式下主动规避所有堡垒格并向底部阿登缺口（<code>y &lt; 5</code>）集中渗透。</p>
+            </div>
+            <div class="formula-card">
+              <h4>3. 动态拦截与灰度反脆弱判定（<code>blue_tactics</code>）</h4>
+              <div class="formula-eq">P(Blue Acts) = reaction_speed ; Intercept if dist(Blue, Red) ≤ 1.5 ; Collapse if Escaped ≥ collapse_threshold</div>
+              <p class="slider-hint">与 <code>maginot.py</code> 核心规则 1:1 严格对齐。</p>
+            </div>
+          </div>
+        </div>
+
+        <section class="outcome-banner" id="ui-outcome-banner" aria-live="polite"></section>
+      </section>
+    </section>
+
+    <footer class="site-footer">
+      <div>Python 历史战略实验室（PHSL）· Project 004 · 零冷启动静态版（与 <code>maginot.py</code> 算法 1:1 对齐）</div>
+      <div>
+        <a href="https://www.pystrategylab.com/freehistorysimulator" target="_blank" rel="noopener">PHSL 官网</a>
+        &nbsp;·&nbsp;
+        <a href="https://github.com/pystrategylab/P004-The-Moat-Trap" target="_blank" rel="noopener">GitHub Python 源码</a>
+      </div>
+    </footer>
+  </main>
+  <script src="./app.js"></script>
+</body>
+</html>

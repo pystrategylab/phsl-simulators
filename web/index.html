@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PHSL 战略数字风洞 · 免费历史战略模拟器合集 | Python历史战略实验室</title>
+  <meta name="description" content="Python历史战略实验室（PHSL）零冷启动在线沙盘合集：收录 P002 马汉海权论、P003 麦金德陆权论、P004 马奇诺护城河陷阱、P005 费边主义与 P008 明末白银危局，支持历史与 MBA 商业双视角交互推演。" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23245668'/><text x='16' y='22' font-size='15' text-anchor='middle' fill='%23F5EFE4' font-family='serif' font-weight='bold'>史</text></svg>" />
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .hub-hero {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-left: 4px solid var(--accent-primary);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+    }
+    .hub-hero-quote {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin: 0 0 8px;
+    }
+    .hub-hero-desc {
+      margin: 0;
+      color: var(--ink-secondary);
+      font-size: 13.5px;
+      max-width: 82ch;
+    }
+    .hub-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .filter-btn {
+      padding: 6px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .filter-btn:hover {
+      background: var(--bg-hover);
+      color: var(--ink-primary);
+    }
+    .filter-btn.active {
+      background: var(--ink-primary);
+      border-color: var(--ink-primary);
+      color: var(--bg-surface);
+    }
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .sim-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.18s ease, transform 0.14s ease;
+    }
+    .sim-card:hover {
+      border-color: var(--accent-primary);
+      transform: translateY(-2px);
+    }
+    .sim-card.featured {
+      grid-column: span 2;
+      border-left: 5px solid var(--accent-danger);
+    }
+    .sim-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .sim-id-tag {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--ink-primary);
+      color: var(--bg-surface);
+    }
+    .sim-card.featured .sim-id-tag {
+      background: var(--accent-danger);
+    }
+    .sim-meta-tag {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+    }
+    .sim-card h2 {
+      margin: 4px 0 4px;
+      font-family: var(--font-serif);
+      font-size: 20px;
+      line-height: 1.3;
+      color: var(--ink-primary);
+    }
+    .sim-card-sub {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-primary);
+      margin-bottom: 6px;
+    }
+    .sim-card-desc {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      line-height: 1.6;
+    }
+    .sim-card-foot {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-hairline);
+    }
+    .sim-card-foot a.btn {
+      text-decoration: none;
+    }
+    .sim-code-link {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      font-family: var(--font-mono);
+    }
+    .sim-code-link:hover {
+      color: var(--accent-primary);
+      text-decoration: underline;
+    }
+    .eco-strip {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .eco-card {
+      background: var(--bg-recessed);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+    }
+    .eco-card h3 {
+      margin: 0 0 4px;
+      font-family: var(--font-serif);
+      font-size: 15px;
+    }
+    .eco-card p {
+      margin: 0 0 8px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+    .eco-card a {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--accent-primary);
+      text-decoration: none;
+    }
+    .eco-card a:hover {
+      text-decoration: underline;
+    }
+    @media (max-width: 860px) {
+      .sim-grid, .eco-strip {
+        grid-template-columns: 1fr;
+      }
+      .sim-card.featured {
+        grid-column: span 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-shell">
+    <header class="masthead">
+      <div>
+        <div class="masthead-kicker">PYTHON HISTORICAL STRATEGY LAB · PHSL · ZERO-COLD-START EDITION</div>
+        <h1>战略数字风洞 · 历史战略模拟器合集</h1>
+        <p class="masthead-subtitle">
+          以史为码，推演未来 · 纯前端零冷启动秒开 · 全系列支持历史原型 × MBA 商业同构双视角与白盒 Python 开源复现
+        </p>
+      </div>
+      <div class="masthead-actions">
+        <a href="https://www.pystrategylab.com" target="_blank" rel="noopener" class="btn btn-sm" style="text-decoration:none;">访问 PHSL 官网</a>
+        <a href="https://github.com/pystrategylab" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="text-decoration:none;">GitHub 开源主页</a>
+      </div>
+    </header>
+
+    <section class="hub-hero">
+      <p class="hub-hero-quote">“Code is Inference. Bleed in the code, to survive in reality.”</p>
+      <p class="hub-hero-desc">
+        这里收录了 PHSL 实验室已全部迁移至 <strong>纯前端零冷启动架构</strong> 的经典历史战略与商业博弈沙盘。所有模拟均在你的浏览器本地实时运算，彻底告别云端休眠与冷启动等待；每个沙盘均对应 GitHub 开源白盒 Python 源码，方便教学演示、课堂实验与二次开发。
+      </p>
+    </section>
+
+    <section class="hub-filter-bar" aria-label="分类筛选">
+      <div class="filter-group" id="filter-group">
+        <button type="button" class="filter-btn active" data-cat="all">全部模拟器 (5)</button>
+        <button type="button" class="filter-btn" data-cat="macro">宏观金融与通缩 (1)</button>
+        <button type="button" class="filter-btn" data-cat="geopolitics">海陆地缘与基建 (2)</button>
+        <button type="button" class="filter-btn" data-cat="asymmetric">护城河与非对称博弈 (2)</button>
+      </div>
+      <span class="sim-meta-tag">All models run 100% client-side · 0ms cold start</span>
+    </section>
+
+    <section class="sim-grid" id="sim-grid">
+      <!-- P008 Featured -->
+      <article class="sim-card featured" data-cat="macro">
+        <div>
+          <div class="sim-card-top">
+            <span class="sim-id-tag">P008 · 最新旗舰</span>
+            <span class="sim-meta-tag">96 县域 ABM × 货币财政流存 · 蒙特卡洛相图 · 海报导出</span>
+          </div>
+          <h2>明末白银危局与通缩螺旋（1627–1644）</h2>
+          <div class="sim-card-sub">历史原型：崇祯十七年救亡与日本锁国白银断流 · MBA 同构：高杠杆集团流动性挤兑</div>
+          <p class="sim-card-desc">
+            重演「一条鞭法」折银体制下的通缩拉弗死亡螺旋：银贵谷贱放大农户实际粮税，强加三饷反而摧毁税基令实收大降 32%。支持 4 项连续政策滑块、4 道中枢政令中途干预、60 组蒙特卡洛生存概率带与 7×7「三饷 × 开海」相变悬崖实验。
+          </p>
+        </div>
+        <div class="sim-card-foot">
+          <a href="./p008/" class="btn btn-danger">▶ 启动 P008 推演沙盘</a>
+          <a href="https://github.com/pystrategylab/P008-Ming-Silver-Crisis" target="_blank" rel="noopener" class="sim-code-link">github.com/pystrategylab/P008-Ming-Silver-Crisis ↗</a>
+        </div>
+      </article>
+
+      <!-- P002 -->
+      <article class="sim-card" data-cat="geopolitics">
+        <div>
+          <div class="sim-card-top">
+            <span class="sim-id-tag">P002</span>
+            <span class="sim-meta-tag">多国海权博弈 ABM · 1.2× 封锁阈值</span>
+          </div>
+          <h2>马汉海权论：大国兴衰与战略透支</h2>
+          <div class="sim-card-sub">历史原型：1914 英德海权争霸与提尔皮茨计划 · MBA 同构：平台生态 vs 全产业链制造</div>
+          <p class="sim-card-desc">
+            调节德国与英国的「陆防负担」，观察两线防御内耗如何拖垮 4.0× 工业强国，以及消除内耗后第 15 年触发《提尔皮茨计划》80% 饱和造舰的反事实逆转。
+          </p>
+        </div>
+        <div class="sim-card-foot">
+          <a href="./p002/" class="btn btn-primary">▶ 启动 P002 推演</a>
+          <a href="https://github.com/pystrategylab/seapower" target="_blank" rel="noopener" class="sim-code-link">pystrategylab/seapower ↗</a>
+        </div>
+      </article>
+
+      <!-- P003 -->
+      <article class="sim-card" data-cat="geopolitics">
+        <div>
+          <div class="sim-card-top">
+            <span class="sim-id-tag">P003</span>
+            <span class="sim-meta-tag">30×30 空间网格 ABM · 连续铁路网</span>
+          </div>
+          <h2>麦金德陆权论与基础设施护城河</h2>
+          <div class="sim-card-sub">历史原型：1904 西伯利亚大铁路与心脏地带 · MBA 同构：京东重资产 J 型曲线与字节中台</div>
+          <p class="sim-card-desc">
+            直观展现重资产修路期的“死亡之谷”与拐点：一旦铁路效率跨过 2.0 阈值，内线半径几何优势与近零边际成本将彻底反超轻资产外线流量平台。
+          </p>
+        </div>
+        <div class="sim-card-foot">
+          <a href="./p003/" class="btn btn-primary">▶ 启动 P003 推演</a>
+          <a href="https://github.com/pystrategylab/landpower" target="_blank" rel="noopener" class="sim-code-link">pystrategylab/landpower ↗</a>
+        </div>
+      </article>
+
+      <!-- P004 -->
+      <article class="sim-card" data-cat="asymmetric">
+        <div>
+          <div class="sim-card-top">
+            <span class="sim-id-tag">P004</span>
+            <span class="sim-meta-tag">20×20 战术 ABM · OODA 反应速度</span>
+          </div>
+          <h2>马奇诺防线与静态护城河陷阱</h2>
+          <div class="sim-card-sub">历史原型：1940 阿登森林闪电绕后 · MBA 同构：诺基亚静态壁垒与微软灰度生存法则</div>
+          <p class="sim-card-desc">
+            在固定预算下权衡「静态修墙」与「机动预备队」，测试森林阻力、组织响应迟滞（OODA）与灰度崩溃阈值，验证为何资源流动性远胜静态存量。
+          </p>
+        </div>
+        <div class="sim-card-foot">
+          <a href="./p004/" class="btn btn-primary">▶ 启动 P004 推演</a>
+          <a href="https://github.com/pystrategylab/P004-The-Moat-Trap" target="_blank" rel="noopener" class="sim-code-link">pystrategylab/P004-The-Moat-Trap ↗</a>
+        </div>
+      </article>
+
+      <!-- P005 -->
+      <article class="sim-card" data-cat="asymmetric">
+        <div>
+          <div class="sim-card-top">
+            <span class="sim-id-tag">P005</span>
+            <span class="sim-meta-tag">100×100 连续空间 ABM · 双阶段反转</span>
+          </div>
+          <h2>费边策略：非对称消耗与以弱胜强</h2>
+          <div class="sim-card-sub">历史原型：第二次布匿战争（费边 vs 汉尼拔）· MBA 同构：高烧钱巨头 vs 敏捷颠覆者</div>
+          <p class="sim-card-desc">
+            用 1.5 vs 1.2 机动速度差可视化“空间换时间”的真实轨迹：先用蓝海隔离带持续放血巨头烧钱率，待士气/资本跌破 30 后三路合围总反攻。
+          </p>
+        </div>
+        <div class="sim-card-foot">
+          <a href="./p005/" class="btn btn-primary">▶ 启动 P005 推演</a>
+          <a href="https://github.com/pystrategylab/Fabianism" target="_blank" rel="noopener" class="sim-code-link">pystrategylab/Fabianism ↗</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="eco-strip" aria-label="PHSL 延伸项目矩阵">
+      <div class="eco-card">
+        <h3>P006 · 千策兵棋推演系统 (GenTactix)</h3>
+        <p>把长平之战搬上真实卫星/高程地图，三模型 LLM + 确定性几何裁决核开源兵棋。</p>
+        <a href="https://github.com/pystrategylab/Gentactix" target="_blank" rel="noopener">前往 GitHub 开源仓库 →</a>
+      </div>
+      <div class="eco-card">
+        <h3>维多利亚 3 免费工具箱</h3>
+        <p>21 项量化计算器 + 357 条术语速查 + 太平天国推演，零冷启动纯前端工具集。</p>
+        <a href="https://v3.pystrategylab.com/" target="_blank" rel="noopener">打开 V3 免费工具箱 →</a>
+      </div>
+      <div class="eco-card">
+        <h3>枢密院：维多利亚议政（AI 语音军师）</h3>
+        <p>张阁老、大学士、上官雅儿与宝呗四角色实时读屏语音陪玩，PHSL 旗舰商业产品。</p>
+        <a href="https://www.pystrategylab.com/the-privy-council" target="_blank" rel="noopener">了解商业版产品介绍 →</a>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div>© 2026 Python 历史战略实验室（PHSL）· 部署于 Cloudflare Pages 全球静态边缘网络</div>
+      <div>
+        <a href="https://www.pystrategylab.com/freehistorysimulator" target="_blank" rel="noopener">实验室主站</a>
+        &nbsp;·&nbsp;
+        <a href="https://space.bilibili.com/547408199" target="_blank" rel="noopener">B 站主页</a>
+        &nbsp;·&nbsp;
+        <a href="mailto:research@pystrategylab.com">research@pystrategylab.com</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const btns = document.querySelectorAll(".filter-btn");
+      const cards = document.querySelectorAll(".sim-card");
+      btns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const cat = btn.dataset.cat;
+          btns.forEach((b) => b.classList.toggle("active", b === btn));
+          cards.forEach((card) => {
+            const show = cat === "all" || card.dataset.cat === cat;
+            card.style.display = show ? "flex" : "none";
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

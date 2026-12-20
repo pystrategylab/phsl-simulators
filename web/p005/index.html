@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>P005 费边主义与非对称博弈 | Python历史战略实验室 PHSL</title>
+  <meta name="description" content="PHSL Project 005：用 100×100 连续空间 ABM 模拟第二次布匿战争费边消耗战与 MBA 颠覆性创新，零冷启动纯前端运行。" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23245668'/><text x='16' y='22' font-size='16' text-anchor='middle' fill='%23F5EFE4' font-family='serif' font-weight='bold'>费</text></svg>" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-perspective="history">
+  <main class="page-shell">
+    <header class="masthead">
+      <div>
+        <div class="masthead-kicker" id="ui-badge">PHSL · PROJECT 005 · 历史战略数字风洞</div>
+        <h1 id="ui-title">费边策略：非对称消耗与以弱胜强</h1>
+        <p class="masthead-subtitle" id="ui-subtitle">第二次布匿战争（费边 vs 汉尼拔）· 100×100 连续空间 ABM × 空间换时间</p>
+      </div>
+      <div class="masthead-actions">
+        <a href="../" class="btn btn-sm" id="btn-back-hub" style="display:none;text-decoration:none;">← 全部模拟器</a>
+        <div class="perspective-toggle" role="group" aria-label="视角切换">
+          <button type="button" class="perspective-btn active" id="btn-mode-history">历史视角 · 汉尼拔 vs 费边</button>
+          <button type="button" class="perspective-btn" id="btn-mode-mba">MBA 视角 · 巨头 vs 颠覆者</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="insight-strip">
+      <div class="insight-header">
+        <span class="insight-title" id="ui-hook-title">先看这一句（反直觉核心）</span>
+        <span class="turn-badge" id="ui-turn-badge">Step 0 / 150</span>
+      </div>
+      <p class="insight-body" id="ui-hook-body"></p>
+      <div class="causal-chain" id="ui-causal-chain"></div>
+    </section>
+
+    <section class="kpi-grid" id="ui-kpi-grid"></section>
+
+    <section class="workbench">
+      <aside>
+        <div class="panel">
+          <div class="panel-heading">
+            <h2>推演控制与非对称参数</h2>
+            <button type="button" class="btn btn-sm" id="btn-speed">速度 1×</button>
+          </div>
+          <div class="transport-row">
+            <button type="button" class="btn btn-primary" id="btn-play">▶ 开始推演</button>
+            <button type="button" class="btn" id="btn-step">单步</button>
+            <button type="button" class="btn" id="btn-reset">重置</button>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="ui-progress-fill"></div></div>
+
+          <div class="preset-section-label">一键对比经典非对称剧本</div>
+          <div class="preset-grid" id="ui-preset-grid"></div>
+
+          <div class="slider-group">
+            <div class="slider-top">
+              <label class="slider-label" for="slider-safe" id="lbl-safe">地理缓冲区深度</label>
+              <span class="slider-val" id="val-safe">15</span>
+            </div>
+            <input type="range" id="slider-safe" min="5" max="30" step="1" value="15" />
+            <div class="slider-hint" id="hint-safe"></div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-top">
+              <label class="slider-label" for="slider-decay" id="lbl-decay">远征后勤压力 (Attrition)</label>
+              <span class="slider-val" id="val-decay">0.30</span>
+            </div>
+            <input type="range" id="slider-decay" min="0.1" max="1.0" step="0.05" value="0.3" />
+            <div class="slider-hint" id="hint-decay"></div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-top">
+              <label class="slider-label" for="slider-harass" id="lbl-harass">游击骚扰强度</label>
+              <span class="slider-val" id="val-harass">0.20</span>
+            </div>
+            <input type="range" id="slider-harass" min="0.05" max="0.5" step="0.05" value="0.2" />
+            <div class="slider-hint" id="hint-harass"></div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-top">
+              <label class="slider-label" for="slider-steps" id="lbl-steps">模拟周期（回合/季度）</label>
+              <span class="slider-val" id="val-steps">150</span>
+            </div>
+            <input type="range" id="slider-steps" min="50" max="300" step="10" value="150" />
+            <div class="slider-hint" id="hint-steps"></div>
+          </div>
+        </div>
+      </aside>
+
+      <section>
+        <div class="panel">
+          <div class="tab-bar" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="sim">连续空间机动轨迹与士气曲线</button>
+            <button type="button" class="tab-btn" data-tab="whitebox">白盒公式与 Python 源码</button>
+          </div>
+
+          <div class="tab-pane active" id="tab-sim">
+            <div class="map-header">
+              <span class="map-title" id="ui-map-title">100×100 连续空间机动沙盘（带实时轨迹与安全隔离圈）</span>
+              <div class="legend-row" id="ui-map-legend"></div>
+            </div>
+            <div class="charts-grid" style="margin-top:0;">
+              <div class="chart-card">
+                <div class="chart-card-title" id="ui-grid-title">实时空间博弈轨迹</div>
+                <canvas id="canvas-arena" width="420" height="420"></canvas>
+              </div>
+              <div class="chart-card">
+                <div class="chart-card-title" id="ui-chart-title">士气 / 可用资本衰减曲线（红线 30 触发总反攻）</div>
+                <canvas id="canvas-curve" width="420" height="420"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-pane" id="tab-whitebox">
+            <div class="formula-card">
+              <h4>1. 非对称机动速度差（<code>Aggressor</code> vs. <code>FabianAgent</code>）</h4>
+              <div class="formula-eq">Aggressor pursuit speed = 1.2 ; Fabian evade speed = 1.5 (when dist &lt; safe_dist) ; shadow speed = 1.0</div>
+              <p class="slider-hint">敏捷方凭借 1.5 vs 1.2 的速度差始终避免正面决战，在 <code>[0, 99.9]</code> 边界裁剪内持续风筝牵制。</p>
+            </div>
+            <div class="formula-card">
+              <h4>2. 固定消耗 + 侧翼骚扰双轨掉血</h4>
+              <div class="formula-eq">ΔMorale = -decay_rate - Σ [ harass_power (if dist &lt; 1.5 × safe_dist) + 2×harass_power (if Morale &lt; 30) ]</div>
+              <p class="slider-hint">当进攻方士气/资本跌破 <code>30</code> 时，3 支费边部队从「规避消耗」自动切换为「全速合围总反攻」。</p>
+            </div>
+            <div class="formula-card">
+              <h4>3. 终局胜负阈值</h4>
+              <div class="formula-eq">Final Morale/Capital &gt; 50 ⇒ Incumbent/Hannibal Holds ; ≤ 50 ⇒ Fabian Attrition / Disruption Wins</div>
+              <p class="slider-hint">与 <code>Feibianmethod.py</code> 核心算法 1:1 严格对齐。</p>
+            </div>
+          </div>
+        </div>
+
+        <section class="outcome-banner" id="ui-outcome-banner" aria-live="polite"></section>
+      </section>
+    </section>
+
+    <footer class="site-footer">
+      <div>Python 历史战略实验室（PHSL）· Project 005 · 零冷启动静态版（与 <code>Feibianmethod.py</code> 算法 1:1 对齐）</div>
+      <div>
+        <a href="https://www.pystrategylab.com/freehistorysimulator" target="_blank" rel="noopener">PHSL 官网</a>
+        &nbsp;·&nbsp;
+        <a href="https://github.com/pystrategylab/Fabianism" target="_blank" rel="noopener">GitHub Python 源码</a>
+      </div>
+    </footer>
+  </main>
+  <script src="./app.js"></script>
+</body>
+</html>
